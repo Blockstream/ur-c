@@ -114,6 +114,8 @@ int urc_crypto_account_format(const crypto_account *account, urc_crypto_output_f
     for (size_t idx = 0; idx < account->descriptors_count; idx++) {
         int result = urc_crypto_output_format(&account->descriptors[idx], mode, &(*out)[idx]);
         if (result != URC_OK) {
+            // entries from idx on were never set, so end the array here before freeing it
+            (*out)[idx] = NULL;
             urc_string_array_free(*out);
             *out = NULL;
             return result;
