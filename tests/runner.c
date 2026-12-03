@@ -27,6 +27,7 @@ TEST_GROUP_RUNNER(eckey) {
 TEST_GROUP_RUNNER(hdkey) {
     RUN_TEST_CASE(hdkey, test_vector_1);
     RUN_TEST_CASE(hdkey, test_vector_2);
+    RUN_TEST_CASE(hdkey, derived_without_chaincode);
 }
 
 TEST_GROUP_RUNNER(output) {

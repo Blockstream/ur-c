@@ -114,3 +114,22 @@ TEST(hdkey, test_vector_2)
         free(derivationpath);
     }
 }
+
+TEST(hdkey, derived_without_chaincode)
+{
+    const char *hex = "a103582102c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5";
+
+    uint8_t raw[BUFLEN];
+    size_t len = h2b(hex, BUFLEN, (uint8_t *)(&raw));
+    TEST_ASSERT_GREATER_THAN_INT(0, len);
+
+    crypto_hdkey hdkey;
+    int err = urc_crypto_hdkey_deserialize(raw, len, &hdkey);
+    TEST_ASSERT_EQUAL(URC_OK, err);
+    TEST_ASSERT_EQUAL(hdkey_type_derived, hdkey.type);
+
+    char *out = NULL;
+    err = urc_crypto_hdkey_format(&hdkey, &out);
+    TEST_ASSERT_EQUAL(URC_EUNHANDLEDCASE, err);
+    TEST_ASSERT_NULL(out);
+}

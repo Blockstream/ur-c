@@ -572,6 +572,10 @@ int urc_hdkey_getchaincode(const crypto_hdkey *hdkey, uint8_t **out)
         *out = (uint8_t *)hdkey->key.master.chaincode;
         break;
     case hdkey_type_derived:
+        if (!hdkey->key.derived.valid_chaincode) {
+            // the chaincode (map key 4) is optional for derived keys and was not sent
+            return URC_EUNHANDLEDCASE;
+        }
         *out = (uint8_t *)hdkey->key.derived.chaincode;
         break;
     default:
