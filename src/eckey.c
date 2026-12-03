@@ -40,6 +40,7 @@ int urc_crypto_eckey_deserialize_impl(CborValue *iter, crypto_eckey *out)
         CHECK_CBOR_ERROR(err, result, exit);
         if (curve_type != 0) {
             result = URC_EUNHANDLEDCASE;
+            goto exit;
         }
         ADVANCE(&map_item, result, exit);
     }

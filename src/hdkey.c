@@ -530,7 +530,10 @@ int urc_hdkey_getchildnumber(const crypto_hdkey *hdkey, uint32_t *out)
         }
         const size_t last_origincomponent_idx = hdkey->key.derived.origin.components_count - 1;
         const path_component *last_origincomponent = &hdkey->key.derived.origin.components[last_origincomponent_idx];
-        assert(last_origincomponent->type == path_component_type_index);
+        if (last_origincomponent->type != path_component_type_index) {
+            // only an index component carries a child number
+            return URC_EUNHANDLEDCASE;
+        }
         const uint32_t hardened_flag = last_origincomponent->component.index.is_hardened ? 0x80000000 : 0;
         const uint32_t childnum = last_origincomponent->component.index.index | hardened_flag;
         if (hdkey->key.derived.children.components_count == 0) {
@@ -539,9 +542,11 @@ int urc_hdkey_getchildnumber(const crypto_hdkey *hdkey, uint32_t *out)
         }
 
         const size_t last_derivedcomponent_idx = hdkey->key.derived.children.components_count - 1;
-        __attribute__((unused)) const path_component *last_derivedcomponent =
-            &hdkey->key.derived.children.components[last_derivedcomponent_idx];
-        assert(last_derivedcomponent->type == path_component_type_wildcard);
+        const path_component *last_derivedcomponent = &hdkey->key.derived.children.components[last_derivedcomponent_idx];
+        if (last_derivedcomponent->type != path_component_type_wildcard) {
+            // 0xfffffffe below stands for a wildcard, nothing else is supported here
+            return URC_EUNHANDLEDCASE;
+        }
         *out = 0xfffffffe;
         break;
     default:

@@ -108,6 +108,7 @@ int urc_crypto_output_keyexp_deserialize(CborValue *iter, output_keyexp *out)
         goto exit;
     }
 
+    CHECK_IS_TYPE(iter, tag, result, exit);
     err = cbor_value_get_tag(iter, &tag);
     CHECK_CBOR_ERROR(err, result, exit);
     ADVANCE(iter, result, exit);

@@ -64,6 +64,7 @@ int urc_crypto_seed_deserialize_impl(CborValue *iter, crypto_seed *out)
     err = cbor_value_skip_tag(&item);
     CHECK_CBOR_ERROR(err, result, exit);
 
+    CHECK_IS_TYPE(&item, unsigned_integer, result, exit);
     err = cbor_value_get_uint64(&item, &out->creation_date);
     CHECK_CBOR_ERROR(err, result, exit);
 
