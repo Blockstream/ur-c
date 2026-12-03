@@ -81,3 +81,24 @@ TEST(output, test_vector_4)
     TEST_ASSERT_EQUAL_STRING(expected, out);
     urc_string_free(out);
 }
+
+TEST(output, rawscript)
+{
+    const char *hex = "d901985820000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
+    const char *expected = "raw(000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f)";
+
+    uint8_t raw[BUFLEN];
+    size_t len = h2b(hex, BUFLEN, (uint8_t *)(&raw));
+    TEST_ASSERT_GREATER_THAN_INT(0, len);
+
+    crypto_output output;
+    int err = urc_crypto_output_deserialize(raw, len, &output);
+    TEST_ASSERT_EQUAL(URC_OK, err);
+    TEST_ASSERT_EQUAL(output_type_rawscript, output.type);
+
+    char *out;
+    err = urc_crypto_output_format(&output, urc_crypto_output_format_mode_default, &out);
+    TEST_ASSERT_EQUAL(URC_OK, err);
+    TEST_ASSERT_EQUAL_STRING(expected, out);
+    urc_string_free(out);
+}

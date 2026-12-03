@@ -33,6 +33,7 @@ TEST_GROUP_RUNNER(output) {
     RUN_TEST_CASE(output, test_vector_1);
     RUN_TEST_CASE(output, test_vector_2);
     RUN_TEST_CASE(output, test_vector_4);
+    RUN_TEST_CASE(output, rawscript);
 }
 
 TEST_GROUP_RUNNER(account) {

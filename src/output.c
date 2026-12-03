@@ -226,6 +226,21 @@ exit:
     return result;
 }
 
+static int format_rawscript(const uint8_t *raw, char **out)
+{
+    char *hex = NULL;
+    if (wally_hex_from_bytes(raw, URC_RAWSCRIPT_LEN, &hex) != WALLY_OK) {
+        return URC_EWALLYINTERNALERROR;
+    }
+    size_t out_len = strlen("raw()") + strlen(hex) + 1;
+    *out = wally_malloc(out_len);
+    if (*out) {
+        snprintf(*out, out_len, "raw(%s)", hex);
+    }
+    wally_free_string(hex);
+    return *out ? URC_OK : URC_ENOMEM;
+}
+
 int urc_crypto_output_format(const crypto_output *output, urc_crypto_output_format_mode mode, char **out)
 {
     if (!output || !out || output->type == output_type_na) {
@@ -252,9 +267,8 @@ int urc_crypto_output_format(const crypto_output *output, urc_crypto_output_form
         outer_desc_end = "))";
         break;
     case output_type_rawscript:
-        outer_desc = "raw(";
-        outer_desc_end = ")";
-        break;
+        // output.raw holds the script itself, there is no key expression to format
+        return format_rawscript(output->output.raw, out);
     default:
         return URC_EINVALIDARG;
     }
